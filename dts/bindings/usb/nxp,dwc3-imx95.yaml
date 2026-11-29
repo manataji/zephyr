@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+title: NXP i.MX95 DWC3 USB controller
+
+description: |
+    NXP i.MX95 vendor quirk for the Synopsys DWC3 controller (device mode).
+
+    The controller properties are those of snps,dwc3. Do not add "clocks":
+    when booting from U-Boot the clocks are already running, and the SM does
+    not let this agent gate them.
+
+compatible: "nxp,dwc3-imx95"
+
+include: snps,dwc3.yaml
+
+properties:
+  reg-names:
+    required: true
+    description: |
+      Must name the register blocks, in the order of "reg":
+        "base"   - DWC3 core            (0x4C100000)
+        "glue"   - USB3 GLUE registers  (0x4C1F0000)
+        "tca"    - USB3 PHY TCA         (0x4C1FC000)
+        "blkctl" - HSIOMIX BLK_CTRL     (0x4C010000)
+
+  nxp,force-vbus-valid:
+    type: boolean
+    description: |
+      Force the PHY's system VBUS-valid input high (PHY_CTRL1[28] with
+      PHY_CTRL2[22:21] = 11b). Bring-up aid: it turns the D+ pull-up on
+      regardless of the cable.
+
+  nxp,typec-flipped:
+    type: boolean
+    description: |
+      Program the TCA with the "flipped" connector orientation. Only affects
+      the SuperSpeed lanes; high-speed D+/D- are orientation independent.
